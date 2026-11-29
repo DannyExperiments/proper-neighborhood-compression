@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite the version record when referring to this result."
+title: "Proper sample compression for closed neighborhoods in degenerate graphs"
+authors:
+  - name: "DannyExperiments"
+version: "1.0.0"
+doi: "10.5281/zenodo.24641283"
+repository-code: "https://github.com/DannyExperiments/proper-neighborhood-compression"
+keywords:
+  - proper sample compression
+  - closed neighborhoods
+  - degenerate graphs
+  - compression schemes
+  - orientations
+  - VC dimension
+date-released: 2026-11-29

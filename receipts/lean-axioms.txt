@@ -1,0 +1,2 @@
+'Compression.identify_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Compression.label_budget' depends on axioms: [propext, Quot.sound]

@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compressing a closed neighborhood</title>
+<style>body{margin:2rem auto;max-width:56rem;padding:0 1rem;background:#faf7ee;color:#203b42;font:18px/1.45 system-ui}h1{font-size:clamp(1.65rem,4vw,2.5rem);margin-bottom:0}svg{display:block;width:100%;max-height:42vh;background:#edf0e6;border-radius:12px}input{width:min(20rem,80%)}button{font:inherit;color:#12584d;padding:.38em .8em;border:1px solid #a5b8ad;border-radius:6px;background:#f4f5eb}button:disabled{color:#84948b}output{display:block;margin:1rem 0}label{margin-right:1rem}section{margin:1rem 0}p{margin:.4rem 0}</style>
+<h1>A closed neighborhood from two labels</h1><p>The sample marks p positive and m negative. A gold ring marks membership in the shared working set F.</p>
+<svg id="graph" viewBox="0 0 540 260" role="img" aria-label="Five-vertex oriented graph showing shared positive constraints and chosen center"></svg>
+<section><label for="angle">Rotation</label><input id="angle" type="range" min="-55" max="55" value="7"></section>
+<section><button id="prev">Previous step</button> <button id="next">Next step</button></section>
+<output id="read" aria-live="polite"></output>
+<script>
+const model=/*MODEL*/null,ns="http://www.w3.org/2000/svg";
+let stage=0;
+function add(tag,attrs,text){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(text!==undefined)el.textContent=text;graph.append(el);return el}
+function render(){const s=model.stages[stage],theta=+angle.value*Math.PI/180;
+const point=v=>{const [x,y,z]=model.vertices[v];return [299+144*(x*Math.cos(theta)+z*Math.sin(theta)),133-111*y+22*(x*Math.sin(theta)-z*Math.cos(theta))]};
+graph.replaceChildren();for(const [u,v] of model.edges){const [x,y]=point(u),[X,Y]=point(v),norm=Math.hypot(X-x,Y-y),dx=(X-x)/norm,dy=(Y-y)/norm,tx=X-17*dx,ty=Y-17*dy,h=s.arrows.some(e=>e[0]===u&&e[1]===v),color=h?'#a14e37':'#7c9791';add('line',{x1:x+16*dx,y1:y+16*dy,x2:tx,y2:ty,stroke:color,'stroke-width':h?4:2.5});add('polygon',{points:[[tx,ty],[tx-10*dx+4*dy,ty-10*dy-4*dx],[tx-10*dx-4*dy,ty-10*dy+4*dx]].map(p=>p.join(',')).join(' '),fill:color})}
+for(const v of Object.keys(model.vertices)){const [cx,cy]=point(v);if(s.core.includes(v))add('circle',{cx,cy,r:21,fill:'none',stroke:'#d29e39','stroke-width':3});add('circle',{cx,cy,r:15,fill:s.chosen.includes(v)||v==='p'?'#1d7064':v==='m'?'#a34c39':'#415a63'});add('text',{x:cx,y:cy+5,'text-anchor':'middle',fill:'white','font-size':17},v)}
+read.replaceChildren();let title=document.createElement('strong');title.textContent=s.title;read.append(title);for(const t of [...s.detail,s.result]){let p=document.createElement('p');p.textContent=t;read.append(p)}prev.disabled=stage===0;next.disabled=stage===model.stages.length-1}
+prev.onclick=()=>{stage--;render()};next.onclick=()=>{stage++;render()};angle.oninput=render;render();
+</script></html>

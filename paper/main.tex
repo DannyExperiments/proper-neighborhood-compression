@@ -1,0 +1,73 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hmargin=1in,top=.85in,bottom=.85in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title[Proper compression for closed neighborhoods]{Proper sample compression for closed neighborhoods in degenerate graphs}
+\date{29 November 2026}
+\begin{document}
+\begin{abstract}
+For a finite graph of degeneracy at most $t$, we give a proper labeled sample compression scheme for its closed neighborhoods. It retains at most $t+1$ sample vertices and uses $O((t+1)\log(t+2))$ auxiliary bits. Both maps run in polynomial time. The receiver repeatedly packs disjoint residual out-neighborhoods determined by previously decoded information. A sampled negative identifies a blocked representative by residual membership or by a bounded index at the negative vertex. This answers Question 5 of Bourneuf, Hodor, Micek and Rambaud.
+\end{abstract}
+\maketitle
+
+\section{The problem}
+Let $G=(V,E)$ be a finite simple graph and write $N[v]$ for $v$ together with all its neighbors. A sample consists of disjoint sets $P,M\subseteq V$ for which a center $c$ realizes the labels:
+\[
+ P\subseteq N[c],\qquad M\cap N[c]=\varnothing .
+\]
+The compressor retains subsets of the positive and negative samples and sends a finite auxiliary bit string. From these data the receiver must return a member of $\{N[v]:v\in V\}$ that realizes all original labels. The graph is fixed and available to both parties. In the convention of \cite{bourneuf}, size is the maximum number of retained vertices plus the maximum length of the auxiliary string. An improper scheme of size $t+\lceil\log_2(t+1)\rceil+1$ for graphs of degeneracy $t$ is already given in \cite[Theorem~5]{bourneuf}. Its reconstruction can return just the positive vertices, which need not form a closed neighborhood.
+
+\begin{theorem}
+For every nonempty finite simple graph $G$ of degeneracy at most $t$, there is a deterministic, polynomial-time proper compression scheme for closed neighborhoods that retains at most $t+1$ labeled vertices. Its auxiliary string has length $O((t+1)\log(t+2))$. Thus total size in the convention above depends only on $t$.
+\end{theorem}
+The existence of such a function is Question~5 of \cite[\S9]{bourneuf}. A linear bound on total size remains open. The conclusion concerns radius one.
+
+\section{Orientation and the positive vertices}
+Fix a common total order on $V$ and break all ties with it. Repeatedly remove a vertex of minimum degree in the remaining graph, orienting its edges towards vertices still present. The outdegree of each vertex is at most $t$. Write
+\[
+ D(v)=\{v\}\cup N^+(v),\qquad |D(v)|\le t+1 .
+\]
+Use the first consistent center $c$, found by the encoder by direct scan. The receiver never needs this choice as advice. If $c\in D(p)$ for some $p\in P$, transmit that positive and a local index in the sorted $D(p)$. This determines $c$ itself.
+
+In the remaining case, every positive is distinct from $c$ and adjacent to it. Its edge must be directed from $c$ to the positive. Hence $P\subseteq D(c)\setminus\{c\}$ and $|P|\le t$. Retain all positives and set $F=P$ at both ends. Throughout this branch
+\begin{equation}
+ P\subseteq F\subseteq D(c)\subseteq N[c],\qquad F\cap M=\varnothing .\label{inv}
+\end{equation}
+Later members of $F$ can be inferred vertices outside the sample.
+
+\section{A shared list and a short name for a blocked center}
+For the current $F$, scan vertices $v$ satisfying $F\subseteq D(v)$ in the fixed order. Keep $v$ if $R_F(v)=D(v)\setminus F$ is nonempty and disjoint from the residuals already kept. This ordered list $L$ is maximal among pairwise-disjoint nonempty residuals: any excluded nonempty residual meets one that was kept. The list depends only on $F$ and the known graph.
+
+\begin{lemma}
+If $v\in L$ is blocked, meaning $M\cap N[v]\ne\varnothing$, the encoder can name $v$ using a single negative and bounded local information.
+\end{lemma}
+\begin{proof}
+Choose $m\in M\cap N[v]$. If $m\in D(v)$ then \eqref{inv} implies $m\in R_F(v)$. The disjoint residuals identify $v$ uniquely. Otherwise $m\ne v$, and $m\to v$; name $v$ by its index among the at most $t$ outneighbors of $m$. A mode bit distinguishes the two cases.
+\end{proof}
+In particular the name never uses the position of $v$ in the potentially long list $L$.
+
+\section{Messages and correctness}
+Use the following cases in order. All residuals and local vertex sets are ordered by the common total order.
+\begin{enumerate}
+\item If $D(c)=F$, transmit the index of $c$ in $F$. The receiver returns $N[c]$. Such an index exists since $c\in D(c)$.
+\item Suppose $D(c)\supsetneq F$. Its residual is nonempty, so $L$ is nonempty. If $L$ contains an unblocked center, let $w$ be its first such center. When $w$ starts the list send a first-center tag. Otherwise name its blocked immediate predecessor by the lemma, and send a successor tag. Return $N[w]$, which contains $F$ by eligibility and avoids $M$ by choice.
+\item If all of $L$ is blocked, maximality supplies $v\in L$ and $a\in R_F(v)\cap R_F(c)$. If $c$ were itself kept its residual would likewise intersect the packing. Name $v$ by the lemma and specify $a$ by index in $R_F(v)$. Both sides add $a$ to $F$ and recompute the list. This continuation increases $|F|$ by one and preserves \eqref{inv}.
+\end{enumerate}
+The invariant gives correct positive labels on termination, and the first two cases give correct negative labels. Growth cannot continue beyond $|D(c)|$. A decoder may return any predetermined closed neighborhood on malformed messages. After $t+1$ continuations it must still allow a terminal instruction; any further continuation can be rejected. When $V$ is empty there are no realizable samples, so both maps have empty domain under the source definition.
+
+\section{What the compressor pays}
+Write $g$ for the number of continuations. Immediately before termination, $|F|=|P|+g$. Each continuation uses one negative. The only additional negative is a terminal predecessor in case~2. That case requires $D(c)\setminus F\ne\varnothing$, whence $|P|+g+1\le t+1$. With either of the other stops, $|P|+g\le t+1$ is enough. Repeated negative witnesses are retained only once. The resulting stored labeled subsample therefore has size at most $t+1$ in every case, including the one-positive direct branch.
+
+After the encoder has determined the transcript, it sorts the distinct retained negatives. In each instruction it records the index of the negative used, allowing reuse. With $w=\lceil\log_2(t+2)\rceil$, every index into $F$, a residual, an out-neighborhood or the retained negative list fits in $w$ bits using zero-based indices. A three-bit tag distinguishes the five instruction types (direct, target, first, successor, continue). A successor or continuation adds one mode bit; the longest instruction uses at most three indices, naming the negative, a reverse-edge endpoint and a residual element. The decoder knows the message format from the tag and mode. There are at most $t+2$ instructions, including the terminal one. Separate maxima for stored vertices and string length satisfy the stated bounds. The graph preprocessing, consistent-center scan, greedy list construction and intersection searches are polynomial in the graph size. One may use the actual peeling degeneracy throughout.
+
+\section*{Prior work and checks}
+The initial orientation dichotomy comes from \cite[\S8.2]{bourneuf}. Negative witnesses that identify the predecessor of a suitable center also appear in the planar neighborhood schemes of Chalopin and coauthors \cite[\S8]{chalopin}. Here disjoint residuals and bounded outdegree allow naming predecessors on general degenerate graphs, and a failed list search increases the inferred core. The general VC compression result of Moran and Yehudayoff \cite{moran} permits an improper decoder.
+
+Two finite replays exercise the encoder and independently implemented decoder. Lean checks residual-witness uniqueness under disjointness and the final arithmetic count given its two capacity inequalities. The full scheme and its correctness are proved above. AI-assisted research under human direction. Internally reviewed, not peer reviewed.
+\bibliographystyle{amsplain}
+\bibliography{references}
+\end{document}

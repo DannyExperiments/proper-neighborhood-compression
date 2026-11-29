@@ -1,0 +1,2 @@
+163,840 exact encoder/decoder checks; by degeneracy: [(0, 160), (1, 46400), (2, 104320), (3, 12800), (4, 160)]
+All five modes exercised: {'first': 30730, 'easy': 113412, 'successor': 18273, 'continue': 6924, 'target': 1425}
